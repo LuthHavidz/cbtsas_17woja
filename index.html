@@ -377,7 +377,13 @@
       try { window.localStorage.removeItem(k); } catch (_) { memStore.delete(k); }
     }
     function escapeHtml(v) {
-      return String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
+      return String(v ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&',
+        '<': '<',
+        '>': '>',
+        '"': '"',
+        "'": '''
+      }[m]));
     }
     function parseGradeNumber(c) {
       return Number(String(c || '').match(/(\d+)/)?.[1] || 0);
