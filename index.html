@@ -21,13 +21,6 @@
       box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.45);
     }
     .vivid-btn:hover { filter: brightness(1.08); }
-    .cbt-tooltip {
-      position: fixed; z-index: 9999; max-width: 280px; padding: 8px 10px; border-radius: 10px;
-      background: rgba(15, 23, 42, 0.96); color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35);
-      font-size: 11px; line-height: 1.4; font-weight: 500; pointer-events: none; opacity: 0;
-      transition: opacity 120ms ease;
-    }
-    .cbt-tooltip.show { opacity: 1; }
     #examView[data-device="phone"] .exam-main-grid { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.625rem; }
     #examView[data-device="phone"] #examNavigatorGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     #examView[data-device="phone"] .exam-action-bar { position: sticky; bottom: 0.5rem; z-index: 20; padding: 0.5rem; }
@@ -57,12 +50,12 @@
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/70 border border-white/10 text-xs font-bold">
-        <button type="button" id="tabRoleStudent" onclick="switchLoginRole('student')" class="py-2 rounded-xl text-slate-300 hover:text-white transition">Siswa</button>
-        <button type="button" id="tabRoleStaff" onclick="switchLoginRole('staff')" class="py-2 rounded-xl bg-sky-600 text-white transition">Guru / Admin</button>
+        <button type="button" id="tabRoleStudent" class="py-2 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">Siswa</button>
+        <button type="button" id="tabRoleStaff" class="py-2 rounded-xl bg-sky-600 text-white transition cursor-pointer">Guru / Admin</button>
       </div>
 
       <!-- Login Siswa -->
-      <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="space-y-3 hidden">
+      <form id="studentLoginForm" class="space-y-3 hidden">
         <div>
           <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Lengkap</label>
           <input id="studentName" type="text" required autocomplete="off" placeholder="Nama Lengkap" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
@@ -74,7 +67,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Kelas</label>
-            <select id="studentClass" onchange="populateStudentMakeupSubjectDropdown()" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"></select>
+            <select id="studentClass" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400"></select>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -89,31 +82,31 @@
             </select>
           </div>
         </div>
-        <button type="submit" class="w-full vivid-btn py-2.5 rounded-xl text-sm font-bold text-white transition">Masuk Ujian</button>
+        <button type="submit" class="w-full vivid-btn py-2.5 rounded-xl text-sm font-bold text-white transition cursor-pointer">Masuk Ujian</button>
       </form>
 
       <!-- Login Guru / Admin -->
-      <form id="staffLoginForm" onsubmit="handleStaffLogin(event)" class="space-y-3" novalidate>
+      <form id="staffLoginForm" class="relative z-20 space-y-3" novalidate>
         <div>
           <label class="block text-[11px] font-semibold text-slate-300 mb-1">Username / Password Akses</label>
           <input id="staffPassword" type="password" autocomplete="new-password" placeholder="Masukkan akses" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
           <p id="loginErrorMsg" class="mt-1.5 text-[11px] text-rose-300 font-semibold hidden"></p>
         </div>
 
-        <div class="pt-1">
-          <button type="button" onclick="toggleQuickGasSetup()" class="text-[11px] font-semibold text-sky-300 hover:text-sky-200 underline">
+        <div class="relative z-30 pt-1 pointer-events-auto">
+          <button id="btnToggleGasSetup" type="button" class="text-[11px] font-semibold text-sky-300 hover:text-sky-200 underline cursor-pointer">
             Konfigurasi URL Web App GAS (Awal Deploy)
           </button>
-          <div id="quickGasSetupBox" class="hidden mt-2 p-3 rounded-xl bg-slate-900/80 border border-white/10 space-y-2">
+          <div id="quickGasSetupBox" class="hidden mt-2 p-3 rounded-xl bg-slate-900/95 border border-white/15 space-y-2">
             <input id="quickGasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg bg-white/10 border border-white/15 px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-400" />
             <div class="flex justify-end gap-2">
-              <button type="button" onclick="testQuickGasConnection()" class="px-2.5 py-1 rounded-lg bg-slate-700 text-[11px] font-bold">Tes Koneksi</button>
-              <button type="button" onclick="saveQuickGasUrl()" class="px-2.5 py-1 rounded-lg bg-sky-600 text-[11px] font-bold">Simpan URL</button>
+              <button id="btnTestGasUrl" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-bold cursor-pointer">Tes Koneksi</button>
+              <button id="btnSaveGasUrl" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold cursor-pointer">Simpan URL</button>
             </div>
           </div>
         </div>
 
-        <button id="staffLoginBtn" type="submit" class="w-full vivid-btn py-2.5 rounded-xl text-sm font-bold text-white transition">Masuk Dashboard</button>
+        <button id="staffLoginBtn" type="submit" class="w-full vivid-btn py-2.5 rounded-xl text-sm font-bold text-white transition cursor-pointer">Masuk Dashboard</button>
       </form>
     </div>
   </section>
@@ -139,7 +132,7 @@
             Pelanggaran: <span id="examViolationCount">0</span>/<span id="examViolationLimit">5</span>
           </div>
           <div id="examTimer" class="px-3.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold tracking-wider shadow-sm">01:30:00</div>
-          <button type="button" onclick="logoutToLogin()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200">Keluar</button>
+          <button type="button" id="btnExamLogout" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200">Keluar</button>
         </div>
       </div>
     </header>
@@ -166,9 +159,9 @@
         </div>
 
         <div class="exam-action-bar bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex items-center justify-between gap-2">
-          <button type="button" id="btnPrevQuestion" onclick="prevExamQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 disabled:opacity-40">< Sebelumnya</button>
-          <button type="button" id="btnToggleDoubt" onclick="toggleDoubtCurrentQuestion()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold shadow-sm">Ragu-Ragu</button>
-          <button type="button" id="btnNextQuestion" onclick="nextExamQuestion()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">Selanjutnya ></button>
+          <button type="button" id="btnPrevQuestion" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 disabled:opacity-40">< Sebelumnya</button>
+          <button type="button" id="btnToggleDoubt" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold shadow-sm">Ragu-Ragu</button>
+          <button type="button" id="btnNextQuestion" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">Selanjutnya ></button>
         </div>
       </div>
 
@@ -185,8 +178,7 @@
             <span class="text-emerald-700 font-semibold">Tersimpan otomatis</span>
             <span id="examDoubtCounter" class="text-amber-600 font-bold">0 Ragu-ragu</span>
           </div>
-          <button type="button" id="btnSubmitExam" onclick="submitExam()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">Kirim & Selesai</button>
-          <button type="button" id="btnRetryStudentQueue" onclick="flushRetryQueue(false)" class="hidden w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-bold">Kirim Ulang Antrean Tertunda</button>
+          <button type="button" id="btnSubmitExam" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">Kirim & Selesai</button>
         </div>
       </aside>
     </main>
@@ -203,15 +195,15 @@
         <span>Status Pelanggaran</span>
         <span id="fullscreenWarningCounter">0 / 5</span>
       </div>
-      <button type="button" onclick="reenterFullscreenFromWarning()" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow">Kembali ke Mode Fullscreen Sekarang</button>
+      <button type="button" id="btnReenterFullscreen" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow">Kembali ke Mode Fullscreen Sekarang</button>
     </div>
   </div>
 
-  <div id="stimulusImageModal" onclick="closeStimulusImageModal()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="max-w-3xl w-full bg-white rounded-2xl p-3 shadow-2xl space-y-2">
+  <div id="stimulusImageModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-white rounded-2xl p-3 shadow-2xl space-y-2">
       <div class="flex items-center justify-between px-2 py-1">
         <span class="text-xs font-extrabold text-slate-800">Pratinjau Gambar Stimulus</span>
-        <button type="button" onclick="closeStimulusImageModal()" class="text-slate-500 hover:text-slate-900 font-bold text-base">×</button>
+        <button type="button" id="btnCloseStimulusModal" class="text-slate-500 hover:text-slate-900 font-bold text-base">×</button>
       </div>
       <img id="stimulusImageModalImg" src="" alt="Gambar Stimulus" class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-950" />
     </div>
@@ -228,13 +220,13 @@
           </div>
           <span id="scheduleStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">Jadwal Belum Aktif</span>
         </div>
-        <button type="button" onclick="logoutToLogin()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Keluar</button>
+        <button type="button" id="btnAdminLogout" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Keluar</button>
       </div>
 
       <div id="adminTabBar" class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
-        <button type="button" id="tabBtnQuestions" onclick="switchAdminTab('questions')" class="py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Bank Soal</button>
-        <button type="button" id="tabBtnResults" onclick="switchAdminTab('results')" class="py-2 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold">Rekap Nilai</button>
-        <button type="button" id="tabBtnSettings" onclick="switchAdminTab('settings')" class="py-2 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold">Pengaturan</button>
+        <button type="button" id="tabBtnQuestions" class="py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Bank Soal</button>
+        <button type="button" id="tabBtnResults" class="py-2 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold">Rekap Nilai</button>
+        <button type="button" id="tabBtnSettings" class="py-2 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold">Pengaturan</button>
       </div>
 
       <!-- Panel Bank Soal -->
@@ -245,10 +237,10 @@
             <p id="bankScopeHint" class="text-[11px] text-slate-500">Kelola soal per kelas & mata pelajaran.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnPushAdminSheet" onclick="pushAllLocalQuestionsToGas()" class="hidden px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Kirim Bank ke Sheet</button>
-            <button type="button" id="btnSyncAdminSheet" onclick="syncQuestionsFromGasForAdmin()" class="px-3 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold">Sinkron dari Sheet</button>
-            <button type="button" id="btnPushStaging" onclick="TeacherStaging.pushLocalQuestions()" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">Kirim ke Staging</button>
-            <button type="button" onclick="openEditQuestionModal(null)" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ Tambah Soal</button>
+            <button type="button" id="btnPushAdminSheet" class="hidden px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Kirim Bank ke Sheet</button>
+            <button type="button" id="btnSyncAdminSheet" class="px-3 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold">Sinkron dari Sheet</button>
+            <button type="button" id="btnPushStaging" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">Kirim ke Staging</button>
+            <button type="button" id="btnAddQuestion" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ Tambah Soal</button>
           </div>
         </div>
 
@@ -259,18 +251,18 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="teacherTokenInput" type="password" placeholder="Tempel token guru" class="flex-1 min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono" />
-            <button type="button" id="btnVerifyTeacherToken" onclick="TeacherStaging.verifyToken()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Verifikasi Token</button>
-            <button type="button" id="btnClearTeacherToken" onclick="TeacherStaging.clearToken()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold">Hapus Token</button>
-            <button type="button" id="btnLoadStaging" onclick="TeacherStaging.loadStagingList()" class="px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">Muat Staging</button>
-            <button type="button" id="btnApproveAllStaging" onclick="TeacherStaging.approveSelected([])" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Approve Semua PENDING</button>
+            <button type="button" id="btnVerifyTeacherToken" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Verifikasi Token</button>
+            <button type="button" id="btnClearTeacherToken" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold">Hapus Token</button>
+            <button type="button" id="btnLoadStaging" class="px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">Muat Staging</button>
+            <button type="button" id="btnApproveAllStaging" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Approve Semua PENDING</button>
           </div>
           <div id="stagingListContainer" class="hidden overflow-x-auto bg-white rounded-lg border border-slate-200 p-2"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <select id="filterQuestionClass" onchange="renderQuestionsList()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white"></select>
-          <select id="filterQuestionSubject" onchange="renderQuestionsList()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white"></select>
-          <input id="filterQuestionSearch" oninput="renderQuestionsList()" type="text" placeholder="Cari teks soal..." class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+          <select id="filterQuestionClass" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white"></select>
+          <select id="filterQuestionSubject" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white"></select>
+          <input id="filterQuestionSearch" type="text" placeholder="Cari teks soal..." class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
         </div>
 
         <div id="questionNumberOverview" class="px-3.5 py-2.5 rounded-xl bg-sky-50/70 border border-sky-200 flex items-center justify-between gap-2 text-xs"></div>
@@ -281,19 +273,17 @@
       <div id="adminPanelResults" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-slate-900">Rekap Nilai Resmi</h3>
-          <button type="button" onclick="resetOfficialResults()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Reset Rekap</button>
+          <button type="button" id="btnResetResults" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Reset Rekap</button>
         </div>
         <div id="resultsList" class="space-y-4 overflow-x-auto"></div>
       </div>
 
       <!-- Panel Pengaturan -->
-      <form id="adminPanelSettings" onsubmit="handleSaveExamConfig(event)" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-5 hidden">
+      <form id="adminPanelSettings" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-5 hidden">
         <div id="adminBackupSection" class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-emerald-950">Koneksi Google Apps Script & Arsip</div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="triggerManualArchiveGradesGas()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Arsipkan Nilai Sekarang</button>
-            </div>
+            <button type="button" id="btnArchiveGrades" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Arsipkan Nilai Sekarang</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
@@ -328,10 +318,10 @@
 
   <!-- MODAL EDIT SOAL -->
   <div id="editQuestionModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <form onsubmit="saveQuestionFromModal(event)" class="w-full max-w-2xl bg-white rounded-2xl p-5 shadow-2xl border border-slate-200 space-y-3 max-h-[92vh] overflow-y-auto">
+    <form id="editQuestionForm" class="w-full max-w-2xl bg-white rounded-2xl p-5 shadow-2xl border border-slate-200 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="editQuestionModalTitle" class="text-sm font-extrabold">Tambah Soal Baru</h3>
-        <button type="button" onclick="closeEditQuestionModal()" class="text-slate-500 font-bold text-lg">×</button>
+        <button type="button" id="btnCloseEditQuestion" class="text-slate-500 font-bold text-lg">×</button>
       </div>
       <input type="hidden" id="editQuestionId" value="" />
       <div class="grid grid-cols-2 gap-3">
@@ -349,7 +339,7 @@
         <option value="0">Kunci: A</option><option value="1">Kunci: B</option><option value="2">Kunci: C</option><option value="3">Kunci: D</option>
       </select>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeEditQuestionModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Batal</button>
+        <button type="button" id="btnCancelEditQuestion" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Batal</button>
         <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Simpan Soal</button>
       </div>
     </form>
@@ -365,8 +355,7 @@
       WEB_APP_URL: 'cbt_sd_gas_webapp_url',
       ADMIN_TOKEN: 'cbt_sd_gas_admin_token',
       TEACHER_TOKEN: 'cbt_sd_gas_teacher_token',
-      TEACHER_PROFILE: 'cbt_sd_gas_teacher_profile',
-      RETRY_QUEUE: 'cbt_sd_pending_submissions_v3'
+      TEACHER_PROFILE: 'cbt_sd_gas_teacher_profile'
     };
     const DEFAULT_CONFIG = {
       schoolName: 'SD Negeri Nusantara',
@@ -399,7 +388,6 @@
     }
     function getGasAdminToken() { return (safeStorageGet(GAS_STORAGE_KEYS.ADMIN_TOKEN) || '').trim(); }
     function getTeacherToken() { return (safeStorageGet(GAS_STORAGE_KEYS.TEACHER_TOKEN) || '').trim(); }
-    function getTeacherProfile() { try { return JSON.parse(safeStorageGet(GAS_STORAGE_KEYS.TEACHER_PROFILE) || 'null'); } catch { return null; } }
 
     async function parseGasJsonResponse(res) {
       const txt = await res.text();
@@ -407,10 +395,17 @@
       catch { throw new Error('Respons GAS bukan JSON (cek deployment Web App: Execute as Me & Access Anyone).'); }
     }
 
-    function toggleQuickGasSetup() {
+    function toggleQuickGasSetup(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
       const box = document.getElementById('quickGasSetupBox');
-      box.classList.toggle('hidden');
-      document.getElementById('quickGasUrlInput').value = getGasUrl();
+      if (!box) return;
+      const willOpen = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !willOpen);
+      const inp = document.getElementById('quickGasUrlInput');
+      if (willOpen && inp) {
+        inp.value = getGasUrl();
+        inp.focus();
+      }
     }
     function saveQuickGasUrl() {
       const val = (document.getElementById('quickGasUrlInput').value || '').trim();
@@ -432,14 +427,14 @@
     let examConfig = (() => { try { return { ...DEFAULT_CONFIG, ...(JSON.parse(safeStorageGet('cbt_sd_config') || 'null') || {}) }; } catch { return { ...DEFAULT_CONFIG }; } })();
     let questions = (() => { try { return JSON.parse(safeStorageGet('cbt_sd_questions') || '[]'); } catch { return []; } })();
     let results = (() => { try { return JSON.parse(safeStorageGet('cbt_sd_results') || '[]'); } catch { return []; } })();
-    let currentStaff = null, currentStaffSessionToken = '', currentStudent = null, studentAnswers = {}, studentDoubts = {}, currentExamIndex = 0, examViolations = 0, timerInterval = null, fullscreenArmed = false;
+    let currentStaff = null, currentStaffSessionToken = '', currentStudent = null, studentAnswers = {}, studentDoubts = {}, currentExamIndex = 0, examViolations = 0, timerInterval = null;
 
     function switchLoginRole(role) {
       const isStudent = role === 'student';
       document.getElementById('studentLoginForm').classList.toggle('hidden', !isStudent);
       document.getElementById('staffLoginForm').classList.toggle('hidden', isStudent);
-      document.getElementById('tabRoleStudent').className = isStudent ? 'py-2 rounded-xl bg-sky-600 text-white transition' : 'py-2 rounded-xl text-slate-300 hover:text-white transition';
-      document.getElementById('tabRoleStaff').className = !isStudent ? 'py-2 rounded-xl bg-sky-600 text-white transition' : 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+      document.getElementById('tabRoleStudent').className = isStudent ? 'py-2 rounded-xl bg-sky-600 text-white transition cursor-pointer' : 'py-2 rounded-xl text-slate-300 hover:text-white transition cursor-pointer';
+      document.getElementById('tabRoleStaff').className = !isStudent ? 'py-2 rounded-xl bg-sky-600 text-white transition cursor-pointer' : 'py-2 rounded-xl text-slate-300 hover:text-white transition cursor-pointer';
     }
 
     function setLoginError(msg) {
@@ -547,9 +542,10 @@
       document.getElementById('questionsList').innerHTML = filtered.length ? filtered.map((q, i) => `
         <div class="p-3 rounded-xl border bg-slate-50 flex items-start justify-between gap-2">
           <div class="text-xs font-bold">${i + 1}. ${escapeHtml(q.text)} <div class="text-[11px] text-slate-500 font-normal">${escapeHtml(q.className)} • ${escapeHtml(q.subject)} • Kunci: ${letters[q.answer] || 'A'}</div></div>
-          <button type="button" onclick="openEditQuestionModal('${q.id}')" class="px-2.5 py-1 rounded bg-white border text-[11px] font-bold">Edit</button>
+          <button type="button" data-edit-qid="${escapeHtml(q.id)}" class="btn-edit-q px-2.5 py-1 rounded bg-white border text-[11px] font-bold">Edit</button>
         </div>
       `).join('') : '<div class="text-xs text-slate-500 p-3">Belum ada soal.</div>';
+      document.querySelectorAll('.btn-edit-q').forEach((btn) => btn.addEventListener('click', () => openEditQuestionModal(btn.dataset.editQid)));
     }
 
     async function pushAdminQuestionsToGas(list) {
@@ -637,9 +633,10 @@
           box.innerHTML = (data.items || []).map((it) => `
             <div class="flex items-center justify-between py-1.5 border-b text-xs">
               <span><b>${escapeHtml(it.submission_id)}</b> • ${escapeHtml(it.teacher_name)} • Kelas ${escapeHtml(it.grade)} • ${escapeHtml(it.status)}</span>
-              ${it.status === 'PENDING' ? `<button type="button" onclick="TeacherStaging.approveSelected(['${it.submission_id}'])" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">Approve</button>` : ''}
+              ${it.status === 'PENDING' ? `<button type="button" data-subid="${escapeHtml(it.submission_id)}" class="btn-approve-sub px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">Approve</button>` : ''}
             </div>
           `).join('') || '<div class="text-xs text-slate-500">Kosong.</div>';
+          document.querySelectorAll('.btn-approve-sub').forEach((btn) => btn.addEventListener('click', () => this.approveSelected([btn.dataset.subid])));
         } catch (err) { showToast(err.message, 'error'); }
       },
       async approveSelected(ids) {
@@ -756,13 +753,15 @@
         <div class="p-4 rounded-xl bg-slate-50 border text-sm font-semibold">${escapeHtml(q.text)}</div>
         <div class="space-y-2">${(q.options || []).map((opt, i) => {
           const active = Number(studentAnswers[String(q.id)]) === i;
-          return `<button type="button" onclick="selectExamAnswer('${q.id}', ${i})" class="w-full text-left flex items-center gap-3 p-3 rounded-xl border ${active ? 'bg-blue-50 border-blue-500' : 'bg-white border-slate-200'}"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${active ? 'bg-blue-600 text-white' : 'bg-slate-100'}">${letters[i]}</span><span class="text-xs font-medium">${escapeHtml(opt)}</span></button>`;
+          return `<button type="button" data-qid="${escapeHtml(q.id)}" data-opt="${i}" class="opt-btn w-full text-left flex items-center gap-3 p-3 rounded-xl border ${active ? 'bg-blue-50 border-blue-500' : 'bg-white border-slate-200'}"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${active ? 'bg-blue-600 text-white' : 'bg-slate-100'}">${letters[i]}</span><span class="text-xs font-medium">${escapeHtml(opt)}</span></button>`;
         }).join('')}</div>
       `;
+      document.querySelectorAll('.opt-btn').forEach((btn) => btn.addEventListener('click', () => selectExamAnswer(btn.dataset.qid, Number(btn.dataset.opt))));
       document.getElementById('examNavigatorGrid').innerHTML = qs.map((item, i) => {
         const cls = studentDoubts[String(item.id)] ? 'bg-amber-400 text-slate-950' : (studentAnswers[String(item.id)] !== undefined ? 'bg-blue-600 text-white' : 'bg-slate-100');
-        return `<button type="button" onclick="goToExamQuestion(${i})" class="h-10 rounded-xl border text-xs font-extrabold ${cls}">${i + 1}</button>`;
+        return `<button type="button" data-nav="${i}" class="nav-btn h-10 rounded-xl border text-xs font-extrabold ${cls}">${i + 1}</button>`;
       }).join('');
+      document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => goToExamQuestion(Number(btn.dataset.nav))));
       const ans = qs.filter((x) => studentAnswers[String(x.id)] !== undefined).length;
       const dbt = qs.filter((x) => studentDoubts[String(x.id)]).length;
       document.getElementById('examAnsweredCounter').textContent = `${ans}/${qs.length}`;
@@ -830,8 +829,6 @@
         : '<div class="text-xs text-slate-500">Belum ada nilai.</div>';
     }
     function resetOfficialResults() { results = []; safeStorageSet('cbt_sd_results', '[]'); renderResultsList(); }
-    function reenterFullscreenFromWarning() { document.getElementById('fullscreenWarningModal').classList.add('hidden'); }
-    function closeStimulusImageModal() { document.getElementById('stimulusImageModal').classList.add('hidden'); }
     function logoutToLogin() {
       clearInterval(timerInterval);
       currentStaff = null; currentStaffSessionToken = ''; currentStudent = null;
@@ -841,7 +838,44 @@
       applyExamConfigToUI();
     }
 
+    window.toggleQuickGasSetup = toggleQuickGasSetup;
     document.getElementById('studentClass').innerHTML = SD_CLASSES.map((c) => `<option value="${c}">${c}</option>`).join('');
+    document.getElementById('tabRoleStudent').addEventListener('click', () => switchLoginRole('student'));
+    document.getElementById('tabRoleStaff').addEventListener('click', () => switchLoginRole('staff'));
+    document.getElementById('studentClass').addEventListener('change', populateStudentMakeupSubjectDropdown);
+    document.getElementById('studentLoginForm').addEventListener('submit', handleStudentLogin);
+    document.getElementById('staffLoginForm').addEventListener('submit', handleStaffLogin);
+    document.getElementById('btnToggleGasSetup').addEventListener('click', toggleQuickGasSetup);
+    document.getElementById('btnTestGasUrl').addEventListener('click', testQuickGasConnection);
+    document.getElementById('btnSaveGasUrl').addEventListener('click', saveQuickGasUrl);
+    document.getElementById('btnExamLogout').addEventListener('click', logoutToLogin);
+    document.getElementById('btnAdminLogout').addEventListener('click', logoutToLogin);
+    document.getElementById('btnPrevQuestion').addEventListener('click', prevExamQuestion);
+    document.getElementById('btnToggleDoubt').addEventListener('click', toggleDoubtCurrentQuestion);
+    document.getElementById('btnNextQuestion').addEventListener('click', nextExamQuestion);
+    document.getElementById('btnSubmitExam').addEventListener('click', submitExam);
+    document.getElementById('btnReenterFullscreen').addEventListener('click', () => document.getElementById('fullscreenWarningModal').classList.add('hidden'));
+    document.getElementById('btnCloseStimulusModal').addEventListener('click', () => document.getElementById('stimulusImageModal').classList.add('hidden'));
+    document.getElementById('tabBtnQuestions').addEventListener('click', () => switchAdminTab('questions'));
+    document.getElementById('tabBtnResults').addEventListener('click', () => switchAdminTab('results'));
+    document.getElementById('tabBtnSettings').addEventListener('click', () => switchAdminTab('settings'));
+    document.getElementById('btnPushAdminSheet').addEventListener('click', pushAllLocalQuestionsToGas);
+    document.getElementById('btnSyncAdminSheet').addEventListener('click', syncQuestionsFromGasForAdmin);
+    document.getElementById('btnPushStaging').addEventListener('click', () => TeacherStaging.pushLocalQuestions());
+    document.getElementById('btnAddQuestion').addEventListener('click', () => openEditQuestionModal(null));
+    document.getElementById('btnVerifyTeacherToken').addEventListener('click', () => TeacherStaging.verifyToken());
+    document.getElementById('btnClearTeacherToken').addEventListener('click', () => TeacherStaging.clearToken());
+    document.getElementById('btnLoadStaging').addEventListener('click', () => TeacherStaging.loadStagingList());
+    document.getElementById('btnApproveAllStaging').addEventListener('click', () => TeacherStaging.approveSelected([]));
+    document.getElementById('filterQuestionClass').addEventListener('change', renderQuestionsList);
+    document.getElementById('filterQuestionSubject').addEventListener('change', renderQuestionsList);
+    document.getElementById('filterQuestionSearch').addEventListener('input', renderQuestionsList);
+    document.getElementById('btnResetResults').addEventListener('click', resetOfficialResults);
+    document.getElementById('btnArchiveGrades').addEventListener('click', triggerManualArchiveGradesGas);
+    document.getElementById('adminPanelSettings').addEventListener('submit', handleSaveExamConfig);
+    document.getElementById('editQuestionForm').addEventListener('submit', saveQuestionFromModal);
+    document.getElementById('btnCloseEditQuestion').addEventListener('click', closeEditQuestionModal);
+    document.getElementById('btnCancelEditQuestion').addEventListener('click', closeEditQuestionModal);
     applyExamConfigToUI();
   </script>
 </body>
