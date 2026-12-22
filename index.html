@@ -87,15 +87,15 @@
       </div>
 
       <!-- Login Siswa -->
-      <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="space-y-3 hidden">
+      <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" autocomplete="off" class="space-y-3 hidden">
         <div>
           <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Lengkap</label>
-          <input id="studentName" type="text" required placeholder="Contoh: Ahmad Fauzi" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+          <input id="studentName" name="cbt_student_name" type="text" required autocomplete="off" data-lpignore="true" spellcheck="false" autocorrect="off" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-slate-300 mb-1">NISN / No. Peserta</label>
-            <input id="studentId" type="text" required placeholder="Wajib (anti duplikat)" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+            <input id="studentId" name="cbt_student_id" type="text" required autocomplete="off" data-lpignore="true" spellcheck="false" autocorrect="off" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Kelas</label>
@@ -105,7 +105,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Token Ujian</label>
-            <input id="studentToken" type="text" required placeholder="SD4-RESMI atau SD4-SUSUL" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm uppercase text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+            <input id="studentToken" name="cbt_exam_token" type="text" required autocomplete="off" data-lpignore="true" spellcheck="false" autocorrect="off" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm uppercase text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Mapel Susulan (Opsional)</label>
@@ -114,15 +114,14 @@
             </select>
           </div>
         </div>
-        <p class="text-[10px] text-slate-300">Token normal: <span class="font-mono text-sky-200">SD1-RESMI..SD6-RESMI</span> • Susulan: <span class="font-mono text-amber-200">SD1-SUSUL..SD6-SUSUL</span> • Demo: <span class="font-mono text-emerald-200">DEMO1..DEMO6 / DEMO-SD</span></p>
         <button type="submit" class="w-full vivid-btn py-2.5 rounded-xl text-sm font-bold text-white transition">Masuk Ujian</button>
       </form>
 
       <!-- Login Guru / Admin -->
-      <form id="staffLoginForm" onsubmit="handleStaffLogin(event)" class="space-y-3" novalidate>
+      <form id="staffLoginForm" onsubmit="handleStaffLogin(event)" autocomplete="off" class="space-y-3" novalidate>
         <div>
           <label class="block text-[11px] font-semibold text-slate-300 mb-1">Username / Password Akses</label>
-          <input id="staffPassword" type="text" autocomplete="username" placeholder="admin:AdminSD2026! atau AdminSD2026!" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+          <input id="staffPassword" name="cbt_staff_cred" type="password" autocomplete="new-password" data-lpignore="true" spellcheck="false" autocorrect="off" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
           <p id="loginErrorMsg" class="mt-1.5 text-[11px] text-rose-300 font-semibold hidden"></p>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onclick="quickFillStaff('admin:AdminSD2026!')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-sky-200">Isi Admin</button>
@@ -1875,15 +1874,62 @@ Jawaban: A" class="w-full rounded-lg border border-indigo-200 bg-white p-2.5 tex
         examConfig.schoolName = next; safeStorageSet('cbt_sd_config', JSON.stringify(examConfig)); applyExamConfigToUI();
       }, 300);
     }
+    function clearLoginFormTraces({ clearSessionTokens = true } = {}) {
+      const studentForm = document.getElementById('studentLoginForm');
+      const staffForm = document.getElementById('staffLoginForm');
+      studentForm?.reset();
+      staffForm?.reset();
+
+      ['studentName', 'studentId', 'studentToken', 'staffPassword', 'teacherTokenInput'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = '';
+        if (document.activeElement === el) el.blur();
+      });
+
+      const makeupSubj = document.getElementById('studentMakeupSubject');
+      if (makeupSubj) makeupSubj.value = '';
+
+      setLoginError('');
+
+      if (clearSessionTokens) {
+        safeStorageRemove(GAS_STORAGE_KEYS.SESSION_TOKEN);
+        safeStorageRemove(GAS_STORAGE_KEYS.TEACHER_TOKEN);
+        safeStorageRemove(GAS_STORAGE_KEYS.TEACHER_PROFILE);
+      }
+    }
+
     function logoutToLogin() {
-      clearInterval(timerInterval); currentStaff = null; currentStudent = null; fullscreenArmed = false;
-      clearFullscreenTimers(); hideFullscreenWarningModal(); examViolations = 0; examViolationLogs = [];
-      updateViolationBadge(); updateQueueIndicators();
+      clearInterval(timerInterval);
+      currentStaff = null;
+      currentStudent = null;
+      studentAnswers = {};
+      studentDoubts = {};
+      currentExamIndex = 0;
+      fullscreenArmed = false;
+      clearFullscreenTimers();
+      hideFullscreenWarningModal();
+      examViolations = 0;
+      examViolationLogs = [];
+      updateViolationBadge();
+      updateQueueIndicators();
+
+      clearLoginFormTraces({ clearSessionTokens: true });
+
       document.getElementById('examView').classList.add('hidden');
       document.getElementById('adminView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       applyExamConfigToUI();
     }
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted && !currentStaff && !currentStudent) {
+        clearLoginFormTraces({ clearSessionTokens: false });
+      }
+    });
+    window.addEventListener('beforeunload', () => {
+      clearLoginFormTraces({ clearSessionTokens: false });
+    });
 
     window.addEventListener('online', () => flushRetryQueue(true));
     document.getElementById('studentClass').innerHTML = SD_CLASSES.map((c) => `<option value="${c}">${c}</option>`).join('');
