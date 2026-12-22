@@ -877,6 +877,101 @@
     document.getElementById('btnCloseEditQuestion').addEventListener('click', closeEditQuestionModal);
     document.getElementById('btnCancelEditQuestion').addEventListener('click', closeEditQuestionModal);
     applyExamConfigToUI();
-  </script>
+<script>
+(function forceGasConfigButton() {
+  const STORAGE_KEY = 'cbt_sd_gas_webapp_url';
+
+  function readUrl() {
+    try {
+      return (localStorage.getItem(STORAGE_KEY) || '').trim();
+    } catch (_) {
+      return (window.__cbtGasUrlFallback || '').trim();
+    }
+  }
+
+  function writeUrl(val) {
+    const clean = String(val || '').trim();
+    try {
+      localStorage.setItem(STORAGE_KEY, clean);
+    } catch (_) {
+      window.__cbtGasUrlFallback = clean;
+    }
+    const cfgInput = document.getElementById('cfgGasWebAppUrl');
+    if (cfgInput) cfgInput.value = clean;
+  }
+
+  function ensureBox() {
+    let box = document.getElementById('quickGasSetupBox');
+    const anchor = document.getElementById('btnToggleGasSetup') || document.getElementById('staffLoginForm');
+    if (!box && anchor && anchor.parentNode) {
+      box = document.createElement('div');
+      box.id = 'quickGasSetupBox';
+      box.className = 'mt-2 p-3 rounded-xl bg-slate-900 border border-white/20 space-y-2 text-white';
+      box.innerHTML = `
+        <input id="quickGasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg bg-white/10 border border-white/20 px-2.5 py-1.5 text-xs font-mono text-white" />
+        <div class="flex justify-end gap-2">
+          <button id="btnTestGasUrl" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-bold">Tes Koneksi</button>
+          <button id="btnSaveGasUrl" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold">Simpan URL</button>
+        </div>
+      `;
+      anchor.insertAdjacentElement('afterend', box);
+    }
+    return box;
+  }
+
+  document.addEventListener('click', async function (e) {
+    const target = e.target && e.target.closest ? e.target.closest('#btnToggleGasSetup, #btnSaveGasUrl, #btnTestGasUrl') : null;
+    if (!target) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (target.id === 'btnToggleGasSetup') {
+      const box = ensureBox();
+      if (!box) {
+        const nextUrl = window.prompt('Masukkan URL Web App GAS (.exec):', readUrl());
+        if (nextUrl !== null) writeUrl(nextUrl);
+        return;
+      }
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      const inp = document.getElementById('quickGasUrlInput');
+      if (inp) {
+        inp.value = readUrl();
+        inp.focus();
+      }
+      return;
+    }
+
+    const inp = document.getElementById('quickGasUrlInput');
+    const url = (inp ? inp.value : readUrl()).trim();
+
+    if (target.id === 'btnSaveGasUrl') {
+      if (!/^https?:\/\//i.test(url)) {
+        alert('URL harus diawali http:// atau https://');
+        return;
+      }
+      writeUrl(url);
+      alert('URL Web App GAS tersimpan.');
+      return;
+    }
+
+    if (target.id === 'btnTestGasUrl') {
+      if (!/^https?:\/\//i.test(url)) {
+        alert('Masukkan URL GAS yang valid terlebih dahulu.');
+        return;
+      }
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=ping`, { cache: 'no-store' });
+        const txt = await res.text();
+        alert(`Status HTTP ${res.status}: ${txt.slice(0, 200)}`);
+      } catch (err) {
+        alert(`Gagal tes koneksi: ${err.message}`);
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
